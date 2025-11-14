@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: content-moderation-app
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://postgres:1234@db:5432/Moder?schema=public"
+      REDIS_HOST: "redis"
+      REDIS_PORT: 6379
+      NODE_ENV: "development"
+      OPENAI_API_KEY: "-"
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:15
+    container_name: content-moderation-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: Moder
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: content-moderation-redis
+    ports:
+      - "6380:6379"
+
+volumes:
+  db-data:
